@@ -8,15 +8,12 @@
   :root {
     --ink: #172033;
     --muted: #5c6b82;
-    --line: #d7e1ee;
+    --line: #d5e0ee;
     --blue: #1d4f91;
-    --soft: #e8f1fb;
-    --bg: #f3f6fb;
-    --card: #ffffff;
+    --soft: #e7f0fb;
+    --bg: #f4f7fb;
     --amber: #8a5a00;
-    --amber-bg: #fff4dc;
-    --ready: #0f7a45;
-    --ready-bg: #e5f6ec;
+    --amber-bg: #fff6e0;
   }
   * { box-sizing: border-box; }
   body {
@@ -25,144 +22,102 @@
     font-family: "Segoe UI", Calibri, Arial, sans-serif;
     color: var(--ink);
     background:
-      linear-gradient(180deg, #e7f0fb 0%, rgba(243, 246, 251, 0) 280px),
-      var(--bg);
+      linear-gradient(180deg, #dceaf8 0, #f4f7fb 320px);
   }
-  a:focus-visible, button:focus-visible { outline: 3px solid #8eb4e8; outline-offset: 2px; }
-  .wrap { max-width: 1040px; margin: 0 auto; padding: 36px 20px 64px; }
-  .hero {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 24px;
+  a:focus-visible { outline: 3px solid #8eb4e8; outline-offset: 3px; }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 28px 20px 56px; }
+  .top {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 28px;
   }
-  .brand { display: flex; align-items: center; gap: 14px; }
   .mark {
-    width: 52px; height: 52px; border-radius: 16px;
-    background: var(--blue); color: #fff;
-    display: grid; place-items: center; font-weight: 750; letter-spacing: 0.04em;
-    box-shadow: 0 10px 24px rgba(29, 79, 145, 0.28);
+    width: 40px; height: 40px; border-radius: 12px; background: var(--blue); color: #fff;
+    display: grid; place-items: center; font-size: 13px; font-weight: 750;
   }
-  h1 { margin: 0; font-size: 40px; letter-spacing: -0.04em; line-height: 1; }
-  .eyebrow { margin: 0 0 6px; color: var(--blue); font-size: 13px; font-weight: 750; letter-spacing: 0.08em; text-transform: uppercase; }
-  .lede { margin: 12px 0 0; max-width: 560px; color: var(--muted); font-size: 18px; line-height: 1.45; }
-  .steps {
-    display: flex; gap: 10px; margin: 0; padding: 0; list-style: none;
-  }
-  .steps li {
-    background: rgba(255, 255, 255, 0.72);
+  .top strong { display: block; font-size: 16px; }
+  .top span { color: var(--muted); font-size: 13px; }
+  h1 { margin: 0; font-size: 40px; letter-spacing: -0.04em; line-height: 1.05; max-width: 12ch; }
+  .lede { margin: 12px 0 0; max-width: 46ch; color: var(--muted); font-size: 18px; line-height: 1.45; }
+  .doors { display: grid; gap: 14px; margin-top: 28px; }
+  .door {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 18px;
+    align-items: center;
+    background: #fff;
     border: 1px solid var(--line);
-    border-radius: 999px;
-    padding: 8px 14px;
-    color: var(--muted);
-    font-size: 14px;
-    font-weight: 650;
-    white-space: nowrap;
-  }
-  .steps b { color: var(--blue); margin-right: 6px; }
-  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 28px; }
-  article {
-    background: var(--card);
-    border: 1px solid var(--line);
-    border-radius: 20px;
-    padding: 22px;
-    display: flex;
-    flex-direction: column;
-    min-height: 340px;
-    box-shadow: 0 16px 40px rgba(23, 32, 51, 0.06);
-  }
-  article.work { border-top: 6px solid #d39216; }
-  article.ready { border-top: 6px solid #1d4f91; }
-  .head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-  .icon {
-    width: 46px; height: 46px; border-radius: 14px;
-    display: grid; place-items: center;
-  }
-  .icon.work { background: var(--amber-bg); color: var(--amber); }
-  .icon.ready { background: var(--soft); color: var(--blue); }
-  .icon svg { width: 24px; height: 24px; }
-  .badge { border-radius: 999px; padding: 5px 10px; font-size: 12px; font-weight: 750; letter-spacing: 0.03em; text-transform: uppercase; }
-  .badge.work { background: var(--amber-bg); color: var(--amber); }
-  .badge.ready { background: var(--ready-bg); color: var(--ready); }
-  h2 { margin: 18px 0 0; font-size: 28px; letter-spacing: -0.03em; }
-  article p { margin: 8px 0 0; color: var(--muted); line-height: 1.5; font-size: 16px; }
-  ul.points { margin: 16px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; flex: 1; }
-  ul.points li { display: flex; gap: 8px; align-items: flex-start; color: #314158; font-size: 15px; line-height: 1.4; }
-  ul.points li::before { content: ""; width: 8px; height: 8px; margin-top: 6px; border-radius: 50%; background: currentColor; flex: 0 0 auto; opacity: 0.55; }
-  .btn {
-    margin-top: 22px;
-    display: flex; align-items: center; justify-content: center; gap: 8px;
-    width: 100%;
-    border-radius: 12px;
-    padding: 14px 18px;
-    font-size: 16px;
-    font-weight: 750;
+    border-radius: 18px;
+    padding: 22px 22px 20px;
     text-decoration: none;
+    color: inherit;
+    box-shadow: 0 10px 28px rgba(23, 32, 51, 0.05);
   }
-  .btn.work { background: #fff; color: var(--blue); border: 1.5px solid var(--blue); }
-  .btn.work:hover { background: var(--soft); }
-  .btn.ready { background: var(--blue); color: #fff; border: 1.5px solid var(--blue); }
-  .btn.ready:hover { background: #163e73; }
-  .note { margin: 18px 2px 0; color: var(--muted); font-size: 14px; }
-  @media (max-width: 800px) {
-    .hero, .grid { display: grid; grid-template-columns: 1fr; }
-    .steps { flex-direction: column; align-items: flex-start; }
+  .door:hover { border-color: #9eb6d6; transform: translateY(-1px); }
+  .door.main { background: #173e72; color: #fff; border-color: #173e72; }
+  .door.main p, .door.main .hint { color: #d5e4f5; }
+  .kicker {
+    display: inline-block;
+    margin-bottom: 8px;
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 12px;
+    font-weight: 750;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    background: var(--amber-bg);
+    color: var(--amber);
+  }
+  .door h2 { margin: 0; font-size: 26px; letter-spacing: -0.03em; }
+  .door p { margin: 6px 0 0; color: var(--muted); font-size: 16px; line-height: 1.45; max-width: 46ch; }
+  .hint { margin-top: 10px; font-size: 14px; color: #3e516c; }
+  .go {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 168px;
+    border-radius: 12px;
+    padding: 14px 16px;
+    font-weight: 750;
+    background: #fff;
+    color: var(--blue);
+  }
+  .door.main .go { background: #fff; color: #173e72; }
+  .door:not(.main) .go { background: var(--blue); color: #fff; }
+  @media (max-width: 720px) {
     h1 { font-size: 32px; }
+    .door { grid-template-columns: 1fr; }
+    .go { width: 100%; }
   }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header class="hero">
+  <div class="top">
+    <span class="mark">QA</span>
     <div>
-      <p class="eyebrow">Issuance Dashboard</p>
-      <div class="brand">
-        <span class="mark">QA</span>
-        <h1>PAMB QA Tools</h1>
-      </div>
-      <p class="lede">Choose a tool below. Each one opens on its own page, and your results stay in this browser.</p>
+      <strong>PAMB QA Tools</strong>
+      <span>Issuance Dashboard</span>
     </div>
-    <ol class="steps">
-      <li><b>1</b> Pick a tool</li>
-      <li><b>2</b> Open the workbook</li>
-      <li><b>3</b> Save the result</li>
-    </ol>
-  </header>
-  <div class="grid">
-    <article class="work">
-      <div class="head">
-        <span class="icon work" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 6h11M8 12h11M8 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></svg>
-        </span>
-        <span class="badge work">Working stage</span>
-      </div>
-      <h2>QA Workbench</h2>
-      <p>Run the Issuance test library against the V11 dashboard.</p>
-      <ul class="points">
-        <li>Browse functional and KPI cases by page</li>
-        <li>Run one case, a folder, or the full pack</li>
-        <li>Pass and Fail stay saved in this browser</li>
-      </ul>
-      <a class="btn work" href="QA%20Workbench/index.html">Launch QA Workbench</a>
-    </article>
-    <article class="ready">
-      <div class="head">
-        <span class="icon ready" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg>
-        </span>
-        <span class="badge ready">Ready</span>
-      </div>
-      <h2>Defect Studio</h2>
-      <p>Turn today’s bug tracker into a one-page SIT summary.</p>
-      <ul class="points">
-        <li>Drop the Excel tracker</li>
-        <li>Check the project, sheet, and columns</li>
-        <li>Download the summary as HTML or PNG</li>
-      </ul>
-      <a class="btn ready" href="Defect%20Studio/index.html">Launch Defect Studio</a>
-    </article>
   </div>
-  <p class="note">QA Workbench is the tool currently in use for test execution. Defect Studio is ready for the defect summary.</p>
+  <h1>What do you need to do?</h1>
+  <p class="lede">Open one tool. Home, inside either tool, brings you back to this page.</p>
+  <div class="doors">
+    <a class="door main" href="QA%20Workbench/index.html">
+      <div>
+        <span class="kicker">Working stage</span>
+        <h2>Run the test cases</h2>
+        <p>QA Workbench opens the Issuance library. Pick a page, run the cases, and Pass or Fail is saved in this browser.</p>
+        <div class="hint">Summary, Regional, Recruitment, Leaders, and Agents are already loaded.</div>
+      </div>
+      <span class="go">Open workbench</span>
+    </a>
+    <a class="door" href="Defect%20Studio/index.html">
+      <div>
+        <h2>Make the defect summary</h2>
+        <p>Defect Studio is ready. Drop the bug tracker and download one page as a picture or HTML.</p>
+        <div class="hint">The PAMB Issuance project name is already filled in.</div>
+      </div>
+      <span class="go">Open defect tool</span>
+    </a>
+  </div>
 </div>
 </body>
 </html>

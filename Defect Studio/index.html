@@ -39,7 +39,9 @@
     margin: 0; color: var(--accent); font-size: 13px; font-weight: 700; text-decoration: none;
   }
   .home:hover { text-decoration: underline; }
-  .lede { margin: 8px 0 18px; color: var(--muted); font-size: 14px; line-height: 1.5; }
+  .lede { margin: 8px 0 16px; color: var(--muted); font-size: 14px; line-height: 1.5; }
+  .group { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+  .group h2 { margin: 0 0 4px; font-size: 13px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
   label { display: block; margin: 12px 0 6px; font-size: 12px; font-weight: 650; color: #3e4a5a; }
   input, select, textarea {
     width: 100%;
@@ -112,14 +114,24 @@
   #stage { width: 100%; min-width: 0; overflow: hidden; }
   iframe { width: 1360px; border: 0; background: #e8edf3; display: block; transform-origin: top left; }
   .hidden { display: none; }
+  @media (max-width: 860px) {
+    body { grid-template-columns: 1fr; }
+    aside { border-right: 0; border-bottom: 1px solid var(--line); }
+  }
 </style>
 </head>
 <body>
 <aside>
-  <a class="home" id="homeLink" href="../index.html">← All tools</a>
+  <a class="home" id="homeLink" href="../index.html">← Home</a>
   <h1>Defect Studio</h1>
-  <p class="lede">Name the project, drop the bug tracker, then download the one-page summary.</p>
+  <p class="lede">Start with the tracker. The project name is already filled in.</p>
 
+  <label>1. Bug tracker</label>
+  <div class="drop" id="drop">Drop the Excel tracker here<br /><b>or browse for the file</b></div>
+  <input id="file" type="file" accept=".xlsx,.xlsm" class="hidden" />
+
+  <div class="group">
+  <h2>2. Project on the summary</h2>
   <label for="profile">Saved project</label>
   <select id="profile"></select>
 
@@ -148,10 +160,7 @@
 
   <label for="sheet">Sheet</label>
   <select id="sheet" disabled></select>
-
-  <label>Bug tracker</label>
-  <div class="drop" id="drop">Drop the Excel tracker here<br /><b>or browse for the file</b></div>
-  <input id="file" type="file" accept=".xlsx,.xlsm" class="hidden" />
+  </div>
 
   <details id="columns">
     <summary>Columns</summary>
@@ -174,12 +183,12 @@
 </aside>
 <main>
   <div class="empty" id="empty">
-    <strong>The summary will appear here.</strong>
-    The PAMB Issuance project is already filled in.
+    <strong>Drop a tracker to see the summary.</strong>
+    The project name on the left is already PAMB Issuance Dashboard.
     <ol>
-      <li>Confirm the project name and environment.</li>
-      <li>Drop today’s bug tracker on the left.</li>
-      <li>Download the page as PNG or HTML.</li>
+      <li>Drop the Excel file in the box at the top left.</li>
+      <li>Check the sheet if more than one is listed.</li>
+      <li>Download PNG for the slide, or HTML to share.</li>
     </ol>
   </div>
   <div id="stage" class="hidden"><iframe id="frame" title="Defect summary preview"></iframe></div>
