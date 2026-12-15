@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Defect Studio</title>
+<style>
+  :root {
+    --ink: #1c2430;
+    --muted: #5d6b7c;
+    --line: #e3e7ee;
+    --bg: #eef2f6;
+    --rail: #f7f8fa;
+    --accent: #3d4ed7;
+    --card: #ffffff;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font-family: "Segoe UI", Calibri, Arial, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    display: grid;
+    grid-template-columns: 360px 1fr;
+    min-height: 100%;
+  }
+  aside {
+    background: var(--rail);
+    border-right: 1px solid var(--line);
+    padding: 22px 20px 28px;
+    overflow: auto;
+  }
+  h1 { margin: 0; font-size: 22px; letter-spacing: -0.03em; }
+  .home { display: inline-block; margin: 0 0 8px; color: var(--accent); font-size: 13px; font-weight: 650; text-decoration: none; }
+  .lede { margin: 8px 0 18px; color: var(--muted); font-size: 13.5px; line-height: 1.45; }
+  label { display: block; margin: 12px 0 6px; font-size: 12px; font-weight: 650; color: #3e4a5a; }
+  input, select, textarea {
+    width: 100%;
+    border: 1px solid #d5dbe3;
+    background: #fff;
+    color: var(--ink);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font: inherit;
+    font-size: 14px;
+  }
+  textarea { min-height: 88px; resize: vertical; }
+  .row { display: grid; grid-template-columns: 1fr 92px; gap: 8px; }
+  .drop {
+    margin-top: 8px;
+    border: 1.5px dashed #b7c0cc;
+    background: #fff;
+    border-radius: 12px;
+    min-height: 92px;
+    display: grid;
+    place-items: center;
+    text-align: center;
+    padding: 14px;
+    color: var(--muted);
+    font-size: 13.5px;
+    line-height: 1.4;
+    cursor: pointer;
+  }
+  .drop.hot { border-color: var(--accent); color: var(--ink); background: #f3f5ff; }
+  .drop b { color: var(--ink); font-weight: 650; }
+  button {
+    font: inherit;
+    border-radius: 8px;
+    padding: 9px 12px;
+    cursor: pointer;
+  }
+  .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
+  .primary { background: var(--accent); color: #fff; border: 1px solid var(--accent); }
+  .secondary { background: #fff; color: var(--ink); border: 1px solid #cfd6e0; }
+  .texty { margin-top: 8px; width: 100%; background: transparent; border: 0; color: var(--accent); font-weight: 650; }
+  button:disabled { opacity: 0.45; cursor: default; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 14px; }
+  .stat { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 8px 8px 7px; }
+  .stat b { display: block; font-size: 18px; letter-spacing: -0.03em; }
+  .stat span { color: var(--muted); font-size: 11px; }
+  .alert { color: #9f1239; font-size: 13px; line-height: 1.4; margin: 10px 0 0; }
+  details { margin-top: 14px; }
+  summary { cursor: pointer; font-size: 13px; font-weight: 650; color: #3e4a5a; }
+  .map { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; margin-top: 8px; }
+  .map label { margin-top: 0; }
+  main { min-width: 0; overflow: auto; padding: 22px; }
+  .empty {
+    max-width: 460px;
+    margin: 12vh auto 0;
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  .empty strong { color: var(--ink); font-weight: 700; }
+  #stage { width: 100%; min-width: 0; overflow: hidden; }
+  iframe { width: 1360px; border: 0; background: #e8edf3; display: block; transform-origin: top left; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<aside>
+  <a class="home" id="homeLink" href="../index.html">All tools</a>
+  <h1>Defect Studio</h1>
+  <p class="lede">Add the project once, drop the bug tracker, and download the one-page defect summary as HTML or PNG.</p>
+
+  <label for="profile">Saved project</label>
+  <select id="profile"></select>
+
+  <label for="project">Project</label>
+  <input id="project" autocomplete="off" />
+
+  <div class="row">
+    <div>
+      <label for="environment">Environment</label>
+      <input id="environment" autocomplete="off" />
+    </div>
+    <div>
+      <label for="role">Role</label>
+      <input id="role" autocomplete="off" />
+    </div>
+  </div>
+
+  <label for="title">Report title</label>
+  <input id="title" autocomplete="off" />
+
+  <label for="preparedBy">Prepared by</label>
+  <input id="preparedBy" autocomplete="off" />
+
+  <label for="snapshot">Snapshot date</label>
+  <input id="snapshot" type="date" />
+
+  <label for="sheet">Sheet</label>
+  <select id="sheet" disabled></select>
+
+  <label>Bug tracker</label>
+  <div class="drop" id="drop">Drop the Excel file here, or <b>browse</b></div>
+  <input id="file" type="file" accept=".xlsx,.xlsm" class="hidden" />
+
+  <details id="columns">
+    <summary>Columns</summary>
+    <div class="map" id="map"></div>
+  </details>
+
+  <details>
+    <summary>Paste project info</summary>
+    <label for="paste">One field per line, such as Project: PAMB Issuance Dashboard</label>
+    <textarea id="paste" placeholder="Project:&#10;Environment:&#10;Prepared by:&#10;Role:&#10;Title:"></textarea>
+  </details>
+
+  <div class="stats hidden" id="stats"></div>
+  <p class="alert hidden" id="alert"></p>
+  <div class="actions">
+    <button class="primary" id="pngBtn" type="button" disabled>Download PNG</button>
+    <button class="secondary" id="htmlBtn" type="button" disabled>Download HTML</button>
+  </div>
+  <button class="texty" id="saveBtn" type="button">Save project info</button>
+</aside>
+<main>
+  <div class="empty" id="empty">
+    <strong>The summary appears here.</strong><br />
+    The saved PAMB Issuance project is already filled in. Drop today’s tracker when you are ready, or change the project fields first.
+  </div>
+  <div id="stage" class="hidden"><iframe id="frame" title="Defect summary preview"></iframe></div>
+</main>
+<script>
+(function () {
+  const local = new Set(["8765", "8766", "8767", "8768", "8769", "8770", "8771", "8772", "8773", "8774"]);
+  if (local.has(location.port)) {
+    const home = document.querySelector("#homeLink");
+    if (home) home.remove();
+    return;
+  }
+  ["../vendor/xlsx.full.min.js", "../vendor/html2canvas.min.js", "cloud.js"].forEach(function (src) {
+    document.write('<script src="' + src + '"><\/script>');
+  });
+})();
+</script>
+<script>
+const fields = ["project", "environment", "title", "preparedBy", "role"];
+const profile = document.querySelector("#profile");
+const sheet = document.querySelector("#sheet");
+const snapshot = document.querySelector("#snapshot");
+const drop = document.querySelector("#drop");
+const fileInput = document.querySelector("#file");
+const frame = document.querySelector("#frame");
+const stage = document.querySelector("#stage");
+const empty = document.querySelector("#empty");
+const alertBox = document.querySelector("#alert");
+const stats = document.querySelector("#stats");
+const pngBtn = document.querySelector("#pngBtn");
+const htmlBtn = document.querySelector("#htmlBtn");
+const mapBox = document.querySelector("#map");
+const columnDetails = document.querySelector("#columns");
+
+const COLUMN_LABELS = [
+  ["id", "Bug ID"],
+  ["date", "Date raised"],
+  ["page", "Page"],
+  ["summary", "Summary"],
+  ["status", "Status"],
+  ["assignee", "Assigned to"],
+  ["severity", "Severity"],
+  ["priority", "Priority"],
+];
+
+let profiles = { last: "", projects: {} };
+let token = "";
+let headers = [];
+let lastHtml = "";
+let downloadName = "Defect_Summary";
+let snapshotTouched = false;
+let silentSnapshot = false;
+let buildGen = 0;
+let buildTimer = 0;
+
+function fitPreview() {
+  const fullHeight = frame.contentDocument?.documentElement?.scrollHeight || 900;
+  const available = stage.clientWidth || 1360;
+  const scale = Math.min(1, available / 1360);
+  frame.style.height = `${fullHeight}px`;
+  frame.style.transform = `scale(${scale})`;
+  stage.style.height = `${Math.ceil(fullHeight * scale)}px`;
+}
+
+function showError(message) {
+  alertBox.textContent = message || "";
+  alertBox.classList.toggle("hidden", !message);
+}
+
+function formPayload() {
+  const columns = {};
+  for (const [key] of COLUMN_LABELS) {
+    const select = document.querySelector(`#col-${key}`);
+    columns[key] = select && select.value !== "" ? Number(select.value) : null;
+  }
+  return {
+    token,
+    sheet: sheet.value,
+    columns,
+    project: document.querySelector("#project").value.trim(),
+    environment: document.querySelector("#environment").value.trim(),
+    title: document.querySelector("#title").value.trim(),
+    preparedBy: document.querySelector("#preparedBy").value.trim(),
+    role: document.querySelector("#role").value.trim(),
+    snapshot: snapshotTouched ? snapshot.value : "",
+  };
+}
+
+function applyProject(info) {
+  for (const key of fields) {
+    const input = document.querySelector(`#${key}`);
+    if (input) input.value = info?.[key] || "";
+  }
+}
+
+function esc(value) {
+  return String(value).replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+}
+
+function fillProfiles(selected) {
+  const names = Object.keys(profiles.projects || {}).sort((a, b) => a.localeCompare(b));
+  profile.innerHTML = `<option value="">New project</option>` + names.map((name) => `<option value="${esc(name)}">${esc(name)}</option>`).join("");
+  profile.value = names.includes(selected) ? selected : "";
+}
+
+function renderStats(headline) {
+  const items = [
+    ["Defects", headline.total],
+    ["Open", headline.open],
+    ["Closed", headline.closed],
+    ["Open high", headline.high],
+  ];
+  stats.innerHTML = items.map(([label, value]) => `<div class="stat"><b>${value}</b><span>${label}</span></div>`).join("");
+  stats.classList.remove("hidden");
+}
+
+function renderColumns(suggested) {
+  mapBox.innerHTML = COLUMN_LABELS.map(([key, label]) => {
+    const options = [`<option value="">—</option>`].concat(headers.map((header, index) => {
+      const name = header || `Column ${index + 1}`;
+      const selected = suggested?.[key] === index ? " selected" : "";
+      return `<option value="${index}"${selected}>${esc(name)}</option>`;
+    }));
+    return `<label>${label}<select id="col-${key}">${options.join("")}</select></label>`;
+  }).join("");
+  mapBox.querySelectorAll("select").forEach((select) => {
+    select.addEventListener("change", scheduleBuild);
+  });
+}
+
+function fillSheets(sheets, selected) {
+  sheet.innerHTML = sheets.map((item) => `<option value="${esc(item.name)}">${esc(item.name)}</option>`).join("");
+  sheet.disabled = sheets.length === 0;
+  if (selected) sheet.value = selected;
+}
+
+async function loadProfiles() {
+  const response = await fetch("/api/profiles");
+  profiles = await response.json();
+  const last = profiles.last && profiles.projects[profiles.last] ? profiles.last : "";
+  fillProfiles(last);
+  if (last) applyProject(profiles.projects[last]);
+  else applyProject({ title: "SIT DEFECT SUMMARY", role: "QA" });
+}
+
+profile.addEventListener("change", () => {
+  const info = profiles.projects[profile.value];
+  if (info) applyProject(info);
+  else applyProject({ title: "SIT DEFECT SUMMARY", role: "QA" });
+  scheduleBuild();
+});
+
+for (const key of fields) {
+  document.querySelector(`#${key}`).addEventListener("input", scheduleBuild);
+}
+snapshot.addEventListener("input", () => {
+  if (silentSnapshot) return;
+  snapshotTouched = true;
+  scheduleBuild();
+});
+sheet.addEventListener("change", () => {
+  const current = currentSheet();
+  if (current) {
+    headers = current.headers || [];
+    renderColumns(current.columns || {});
+  }
+  scheduleBuild();
+});
+
+function currentSheet() {
+  return (window.__sheets || []).find((item) => item.name === sheet.value);
+}
+
+function scheduleBuild() {
+  clearTimeout(buildTimer);
+  buildTimer = setTimeout(build, 200);
+}
+
+function takeFile(file) {
+  if (!file) return;
+  showError("");
+  drop.innerHTML = `<b>${file.name}</b><br />Reading the workbook…`;
+  const body = new FormData();
+  body.append("file", file);
+  fetch("/api/upload", { method: "POST", body })
+    .then(async (response) => {
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Upload failed.");
+      token = data.token;
+      window.__sheets = data.sheets;
+      snapshotTouched = false;
+      const preferred = data.sheets.find((item) => item.name.toLowerCase() === "all bugs") || data.sheets[0];
+      fillSheets(data.sheets, preferred.name);
+      headers = preferred.headers || [];
+      renderColumns(preferred.columns || {});
+      const statusMissing = preferred.columns?.status === undefined;
+      columnDetails.open = statusMissing;
+      drop.innerHTML = `<b>${esc(data.filename)}</b><br />Drop another file to replace it`;
+      await build();
+    })
+    .catch((error) => {
+      showError(error.message);
+      drop.innerHTML = "Drop the Excel file here, or <b>browse</b>";
+    });
+}
+
+async function build() {
+  if (!token) return;
+  if (!document.querySelector("#project").value.trim()) {
+    showError("Add a project name.");
+    return;
+  }
+  const gen = ++buildGen;
+  showError("");
+  const response = await fetch("/api/build", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(formPayload()),
+  });
+  const data = await response.json();
+  if (gen !== buildGen) return;
+  if (!response.ok) {
+    showError(data.error || "The summary could not be built.");
+    return;
+  }
+  lastHtml = data.html;
+  downloadName = data.downloadName || "Defect_Summary";
+  if (!snapshotTouched && data.snapshot) {
+    silentSnapshot = true;
+    snapshot.value = data.snapshot;
+    silentSnapshot = false;
+  }
+  frame.onload = () => requestAnimationFrame(fitPreview);
+  stage.classList.remove("hidden");
+  empty.classList.add("hidden");
+  frame.srcdoc = lastHtml;
+  renderStats(data.headline);
+  pngBtn.disabled = false;
+  htmlBtn.disabled = false;
+}
+
+drop.addEventListener("click", () => fileInput.click());
+fileInput.addEventListener("change", () => takeFile(fileInput.files[0]));
+drop.addEventListener("dragover", (event) => {
+  event.preventDefault();
+  drop.classList.add("hot");
+});
+drop.addEventListener("dragleave", () => drop.classList.remove("hot"));
+drop.addEventListener("drop", (event) => {
+  event.preventDefault();
+  drop.classList.remove("hot");
+  takeFile(event.dataTransfer.files[0]);
+});
+
+htmlBtn.addEventListener("click", () => {
+  const blob = new Blob([lastHtml], { type: "text/html" });
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = `${downloadName}.html`;
+  link.click();
+  URL.revokeObjectURL(link.href);
+});
+
+pngBtn.addEventListener("click", async () => {
+  pngBtn.disabled = true;
+  pngBtn.textContent = "Preparing PNG…";
+  showError("");
+  try {
+    const response = await fetch("/api/png", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ token }),
+    });
+    if (!response.ok) {
+      const data = await response.json();
+      throw new Error(data.error || "The image could not be created.");
+    }
+    const blob = await response.blob();
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = `${downloadName}.png`;
+    link.click();
+    URL.revokeObjectURL(link.href);
+  } catch (error) {
+    showError(error.message);
+  } finally {
+    pngBtn.disabled = !lastHtml;
+    pngBtn.textContent = "Download PNG";
+  }
+});
+
+document.querySelector("#saveBtn").addEventListener("click", async () => {
+  showError("");
+  const response = await fetch("/api/profiles", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(formPayload()),
+  });
+  const data = await response.json();
+  if (!response.ok) {
+    showError(data.error || "The project could not be saved.");
+    return;
+  }
+  profiles = data;
+  fillProfiles(data.last);
+});
+
+document.querySelector("#paste").addEventListener("change", () => {
+  const map = {
+    project: "project",
+    environment: "environment",
+    title: "title",
+    "prepared by": "preparedBy",
+    "report title": "title",
+    role: "role",
+  };
+  for (const line of document.querySelector("#paste").value.split(/\r?\n/)) {
+    const match = line.match(/^\s*([^:]+):\s*(.+)\s*$/);
+    if (!match) continue;
+    const field = map[match[1].trim().toLowerCase()];
+    if (field) document.querySelector(`#${field}`).value = match[2].trim();
+  }
+  scheduleBuild();
+});
+
+window.addEventListener("resize", () => {
+  if (!stage.classList.contains("hidden")) fitPreview();
+});
+loadProfiles().catch(() => showError("Project info could not be loaded."));
+</script>
+</body>
+</html>

@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>QA Workbench</title>
+<style>
+  :root {
+    --bg: #f4f7fb;
+    --panel: #ffffff;
+    --ink: #172033;
+    --muted: #5c6b82;
+    --line: #d5e0ee;
+    --blue: #1d4f91;
+    --blue-2: #2563eb;
+    --soft: #e7f0fb;
+    --soft-2: #f7faff;
+    --pass: #157347;
+    --pass-bg: #e7f6ee;
+    --fail: #b42318;
+    --fail-bg: #fdecec;
+    --run: #1d4f91;
+    --run-bg: #e7f0fb;
+    --idle: #5c6b82;
+    --idle-bg: #eef2f6;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font-family: "Segoe UI", Calibri, Arial, sans-serif;
+    font-size: 16px;
+    color: var(--ink);
+    background: var(--bg);
+    display: grid;
+    grid-template-rows: 64px 1fr;
+  }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  .top {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 16px; background: var(--panel); border-bottom: 1px solid var(--line);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .mark {
+    width: 32px; height: 32px; border-radius: 8px; background: var(--blue);
+    color: #fff; display: grid; place-items: center; font-size: 12px; font-weight: 700;
+  }
+  .brand strong { display: block; font-size: 18px; letter-spacing: -0.02em; }
+  .brand span { display: block; color: var(--muted); font-size: 14px; }
+  .top-meta { display: flex; gap: 8px; }
+  .chip {
+    border: 1px solid var(--line); background: var(--soft-2); color: var(--blue);
+    border-radius: 999px; padding: 6px 12px; font-size: 14px; font-weight: 650;
+    text-decoration: none;
+  }
+  .shell { display: grid; grid-template-columns: 72px 292px 1fr; min-height: 0; }
+  .rail {
+    background: #f8fbfe; border-right: 1px solid var(--line);
+    display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 0;
+  }
+  .rail button {
+    width: 56px; border: 0; background: transparent; border-radius: 8px;
+    color: var(--muted); padding: 8px 4px 6px; display: grid; justify-items: center; gap: 4px;
+  }
+  .rail button span { font-size: 12px; font-weight: 650; }
+  .rail button.on { background: var(--soft); color: var(--blue); }
+  .rail svg { width: 18px; height: 18px; }
+  .tree { background: var(--panel); border-right: 1px solid var(--line); overflow: auto; padding: 12px 8px 20px; }
+  .tree h2 { margin: 4px 8px 10px; font-size: 13px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+  .node {
+    width: 100%; display: flex; align-items: center; gap: 8px; text-align: left;
+    border: 0; background: transparent; border-radius: 6px; padding: 6px 8px; color: var(--ink);
+  }
+  .node svg { width: 15px; height: 15px; flex: 0 0 auto; color: var(--blue); }
+  .node .label { flex: 1; font-size: 16px; }
+  .node .count { font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .node.on { background: var(--soft); color: var(--blue); font-weight: 650; }
+  .node.child { padding-left: 28px; }
+  .node.deep { padding-left: 44px; }
+  main { overflow: auto; padding: 18px 20px 32px; min-width: 0; }
+  .crumb { color: var(--muted); font-size: 15px; margin: 0 0 8px; }
+  h1 { margin: 0; font-size: 28px; letter-spacing: -0.03em; }
+  .lede { margin: 8px 0 0; color: var(--muted); font-size: 16px; line-height: 1.5; max-width: 720px; }
+  .runbar {
+    background: var(--soft); color: var(--blue); border: 1px solid var(--line);
+    border-radius: 10px; padding: 12px 14px; margin: 12px 0; font-size: 16px; min-height: 22px;
+  }
+  .toolbar { display: flex; gap: 8px; align-items: center; margin: 14px 0; flex-wrap: wrap; }
+  .search, select.field, input.field, textarea.field {
+    border: 1px solid var(--line); background: #fff; border-radius: 8px; padding: 8px 10px;
+  }
+  .search { flex: 1 1 280px; min-width: 240px; }
+  .btn {
+    border: 1px solid var(--blue); background: var(--blue); color: #fff;
+    border-radius: 8px; padding: 10px 16px; font-size: 16px; font-weight: 650;
+    text-decoration: none; display: inline-flex; align-items: center; justify-content: center;
+  }
+  .btn.ghost { background: #fff; color: var(--blue); }
+  .btn.pass { background: var(--pass); border-color: var(--pass); min-width: 140px; padding: 14px 22px; font-size: 18px; }
+  .btn.fail { background: var(--fail); border-color: var(--fail); min-width: 140px; padding: 14px 22px; font-size: 18px; }
+  .pills { display: flex; gap: 6px; flex-wrap: wrap; }
+  .pill { border-radius: 999px; padding: 4px 10px; font-size: 14px; font-weight: 700; }
+  .pill.pass { background: var(--pass-bg); color: var(--pass); }
+  .pill.fail { background: var(--fail-bg); color: var(--fail); }
+  .pill.progress { background: var(--run-bg); color: var(--run); }
+  .pill.blank { background: var(--idle-bg); color: var(--idle); }
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 14px; align-items: start; }
+  .layout.single { grid-template-columns: 1fr; }
+  table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  th { text-align: left; font-size: 14px; letter-spacing: 0.03em; text-transform: uppercase; color: var(--muted); padding: 12px 14px; background: var(--soft-2); }
+  td { padding: 14px; border-top: 1px solid var(--line); font-size: 16px; vertical-align: middle; }
+  tr.pick { cursor: pointer; }
+  tr.pick.on td { background: var(--soft); }
+  .id { font-variant-numeric: tabular-nums; color: var(--blue); font-weight: 700; white-space: nowrap; }
+  .panel { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 14px; }
+  .panel h3 { margin: 0 0 8px; font-size: 20px; }
+  .meta { color: var(--muted); font-size: 15px; line-height: 1.45; }
+  .runner { max-width: 860px; }
+  .run-title { margin: 8px 0 0; font-size: 22px; line-height: 1.35; }
+  .run-box { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; margin-top: 14px; }
+  .run-box p { margin: 0; font-size: 18px; line-height: 1.5; white-space: pre-wrap; }
+  .run-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 16px; }
+  .pager { display: flex; gap: 10px; align-items: center; margin-top: 14px; }
+  .block { margin-top: 10px; }
+  .block b { display: block; font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+  .block p { margin: 0; white-space: pre-wrap; font-size: 13px; line-height: 1.45; }
+  .shots { display: grid; gap: 8px; margin-top: 8px; }
+  .shots img { width: 100%; border: 1px solid var(--line); border-radius: 8px; }
+  .steps { display: grid; gap: 0; margin-top: 8px; }
+  .step { display: grid; grid-template-columns: 28px 1fr; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); }
+  .step:first-child { border-top: 0; }
+  .n {
+    width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center;
+    background: var(--soft); color: var(--blue); font-size: 12px; font-weight: 700;
+  }
+  .step.done .n { background: var(--blue); color: #fff; }
+  .step.wait .n { background: #fff; border: 1px solid var(--blue); }
+  .step.idle .n { background: var(--idle-bg); color: var(--idle); }
+  .step strong { display: block; font-size: 14px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-top: 12px; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
+  .card h3 { margin: 0 0 6px; font-size: 14px; }
+  .card p, .card li { margin: 0; color: #314158; font-size: 13px; line-height: 1.4; }
+  .card ul { margin: 6px 0 0; padding-left: 16px; }
+  .flow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+  .flow .card { min-height: 120px; }
+  .flow .idx { color: var(--blue); font-size: 12px; font-weight: 700; }
+  code, pre {
+    font-family: Consolas, "Cascadia Mono", monospace; font-size: 12px;
+    background: #f7faff; border: 1px solid var(--line); border-radius: 8px;
+  }
+  pre { padding: 12px; overflow: auto; max-height: 520px; white-space: pre; }
+  .alert { color: var(--fail); font-size: 13px; }
+  .form { display: grid; gap: 8px; margin-top: 8px; }
+  .form label { font-size: 12px; font-weight: 650; color: #3e4c63; }
+  textarea.field { min-height: 68px; width: 100%; }
+  .hidden { display: none; }
+  @media (max-width: 1100px) {
+    .shell { grid-template-columns: 72px 240px 1fr; }
+    .layout, .flow { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <span class="mark">QA</span>
+    <div>
+      <strong>QA Workbench</strong>
+      <span id="subtitle">PAMB Issuance Dashboard</span>
+    </div>
+  </div>
+  <div class="top-meta">
+    <a class="chip" id="homeLink" href="../index.html">All tools</a>
+    <button class="btn" id="runAll" type="button">Run all test cases</button>
+    <span class="chip">STLC · Test execution</span>
+    <span class="chip">UAT</span>
+    <span class="chip" id="mockupChip">V11 mockup</span>
+  </div>
+</header>
+<div class="shell">
+  <nav class="rail" id="rail" aria-label="Modules"></nav>
+  <aside class="tree" id="tree"></aside>
+  <main id="main"></main>
+</div>
+<script>
+(function () {
+  const local = new Set(["8780", "8781", "8782", "8783", "8784", "8785", "8786", "8787", "8788", "8789"]);
+  if (local.has(location.port)) {
+    const home = document.querySelector("#homeLink");
+    if (home) home.remove();
+    return;
+  }
+  ["../vendor/xlsx.full.min.js", "../vendor/html2canvas.min.js", "cloud.js"].forEach(function (src) {
+    document.write('<script src="' + src + '"><\/script>');
+  });
+})();
+</script>
+<script>
+const ICONS = {
+  library: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 7h7l2 2h7v10H4z"/></svg>',
+  gold: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><ellipse cx="12" cy="7" rx="7" ry="3"/><path d="M5 7v5c0 1.7 3.1 3 7 3s7-1.3 7-3V7"/><path d="M5 12v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5"/></svg>',
+  process: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="6" cy="12" r="2"/><circle cx="12" cy="7" r="2"/><circle cx="18" cy="12" r="2"/><path d="M8 12h2M14 8.5 16.2 11"/></svg>',
+  map: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="16" height="7"/></svg>',
+  folder: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 7h7l2 2h9v9H3z"/></svg>',
+  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 12.5 9 16.5 19 7.5"/></svg>',
+  chart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 19h16"/><path d="M7 16V9"/><path d="M12 16V5"/><path d="M17 16v-4"/></svg>',
+  code: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m8 8-4 4 4 4"/><path d="m16 8 4 4-4 4"/></svg>',
+  play: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m8 6 10 6-10 6z"/></svg>',
+  query: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/></svg>',
+  rows: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 6h16M4 12h16M4 18h16"/></svg>',
+  alert: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 4 3 19h18z"/><path d="M12 10v4"/><path d="M12 16.5v.5"/></svg>',
+  flow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="6" cy="6" r="2"/><circle cx="18" cy="12" r="2"/><circle cx="6" cy="18" r="2"/><path d="M8 6h6a4 4 0 0 1 4 4M8 18h4a4 4 0 0 0 4-4"/></svg>',
+  bug: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M8 9h8v6a4 4 0 0 1-8 0z"/><path d="M12 9V6M8 12H4M20 12h-4M7 8 4 6M17 8l3-2M7 16l-3 2M17 16l3 2"/></svg>',
+  camera: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 8h4l2-2h4l2 2h4v10H4z"/><circle cx="12" cy="13" r="3"/></svg>'
+};
+
+const RAIL = [
+  ["library", "Library", "library"],
+  ["gold", "Gold", "gold"],
+  ["process", "STLC", "process"],
+  ["map", "Pages", "map"]
+];
+
+function mockupHref(page) {
+  if (window.QA_CLOUD) return `Issuance_Dashboard-V11.html#/${page}`;
+  return `/mockup#/${page}`;
+}
+
+const state = {
+  view: "library",
+  node: "summary:functional",
+  open: { summary: true },
+  catalog: null,
+  cases: [],
+  tally: null,
+  selected: null,
+  running: null,
+  pageNo: 0,
+  query: "",
+  script: "",
+  gold: null,
+  error: "",
+  job: null
+};
+
+const rail = document.querySelector("#rail");
+const tree = document.querySelector("#tree");
+const main = document.querySelector("#main");
+
+function esc(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+}
+
+function pill(status) {
+  const tone = status === "Pass" ? "pass" : status === "Fail" ? "fail" : status === "In progress" ? "progress" : "blank";
+  return `<span class="pill ${tone}">${esc(status)}</span>`;
+}
+
+function countText(tally) {
+  if (!tally || !tally.total) return "";
+  if (tally.fail) return `${tally.fail} fail`;
+  if (tally.progress) return `${tally.progress} active`;
+  if (tally.blank === tally.total) return `${tally.total}`;
+  if (tally.pass === tally.total) return `${tally.total} pass`;
+  return String(tally.total);
+}
+
+function pageOf(id) {
+  return state.catalog.pages.find((page) => page.id === id);
+}
+
+async function loadCatalog() {
+  const response = await fetch("/api/catalog");
+  state.catalog = await response.json();
+  document.querySelector("#subtitle").textContent = "Issuance Dashboard · UAT";
+  document.querySelector("#mockupChip").textContent = "V11 approved mockup";
+  render();
+  await openNode();
+  const job = await fetch("/api/run").then((response) => response.json());
+  state.job = job;
+  const bar = document.querySelector("#job");
+  if (bar) bar.textContent = jobText();
+  if (job.running) watchRun();
+}
+
+function renderRail() {
+  rail.innerHTML = RAIL.map(([id, label, icon]) =>
+    `<button type="button" data-view="${id}" class="${state.view === id ? "on" : ""}">${ICONS[icon]}<span>${label}</span></button>`
+  ).join("");
+  rail.querySelectorAll("button").forEach((button) => {
+    button.addEventListener("click", () => {
+      state.view = button.dataset.view;
+      state.selected = null;
+      state.node = state.view === "library" ? "summary:functional"
+        : state.view === "gold" ? "queries"
+        : state.view === "process" ? "stlc"
+        : "landing";
+      render();
+      openNode();
+    });
+  });
+}
+
+function nodeButton(id, label, icon, count, depth) {
+  const cls = ["node", depth === 1 ? "child" : "", depth === 2 ? "deep" : "", state.node === id ? "on" : ""].filter(Boolean).join(" ");
+  return `<button type="button" class="${cls}" data-node="${id}">${ICONS[icon]}<span class="label">${esc(label)}</span><span class="count">${esc(count || "")}</span></button>`;
+}
+
+function renderTree() {
+  const parts = [];
+  if (state.view === "library") {
+    parts.push("<h2>Issuance Dashboard V11</h2>");
+    parts.push(nodeButton("landing", "Landing and navigation", "map", "", 0));
+    for (const page of state.catalog.pages) {
+      const open = !!state.open[page.id];
+      parts.push(`<button type="button" class="node ${state.node.startsWith(page.id + ":") ? "on" : ""}" data-toggle="${page.id}">${ICONS.folder}<span class="label">${open ? "▾" : "▸"} ${esc(page.name)}</span><span class="count">${page.execution.total}</span></button>`);
+      if (open) {
+        parts.push(nodeButton(`${page.id}:functional`, "Functional UI", "check", countText(page.functional), 2));
+        parts.push(nodeButton(`${page.id}:kpi`, "KPI test cases", "chart", countText(page.kpi), 2));
+        parts.push(nodeButton(`${page.id}:scripts`, "Scripts", "code", "", 2));
+        parts.push(nodeButton(`${page.id}:execution`, "Execution", "play", countText(page.execution), 2));
+      }
+    }
+  } else if (state.view === "gold") {
+    parts.push("<h2>Gold to Source</h2>");
+    parts.push(nodeButton("queries", "Queries", "query", String(state.catalog.gold.queries), 0));
+    parts.push(nodeButton("results", "Execution results", "rows", countText(state.catalog.gold.results), 0));
+    parts.push(nodeButton("mismatches", "Mismatches", "alert", String(state.catalog.gold.mismatches), 0));
+  } else if (state.view === "process") {
+    parts.push("<h2>QA process</h2>");
+    parts.push(nodeButton("stlc", "STLC", "flow", "10 steps", 0));
+    parts.push(nodeButton("defects", "Defect lifecycle", "bug", "6 steps", 0));
+    parts.push(nodeButton("etl", "ETL cycle", "gold", "8 stages", 0));
+  } else {
+    parts.push("<h2>Dashboard map</h2>");
+    parts.push(nodeButton("landing", "Landing and navigation", "map", "", 0));
+    for (const page of state.catalog.pages) {
+      parts.push(nodeButton(page.id, page.name, "folder", String(page.sections.length + page.drills.length), 0));
+    }
+  }
+  tree.innerHTML = parts.join("");
+  tree.querySelectorAll("[data-toggle]").forEach((button) => {
+    button.addEventListener("click", () => {
+      state.open[button.dataset.toggle] = !state.open[button.dataset.toggle];
+      renderTree();
+    });
+  });
+  tree.querySelectorAll("[data-node]").forEach((button) => {
+    button.addEventListener("click", () => {
+      state.node = button.dataset.node;
+      state.selected = null;
+      renderTree();
+      openNode();
+    });
+  });
+}
+
+async function openNode() {
+  state.error = "";
+  state.running = null;
+  state.pageNo = 0;
+  const node = state.node;
+  if (state.view === "library" && node.includes(":")) {
+    const [page, kind] = node.split(":");
+    if (kind === "scripts") {
+      const response = await fetch(`/api/script?page=${page}`);
+      const data = await response.json();
+      state.script = data.script || "";
+      renderMain();
+      return;
+    }
+    const response = await fetch(`/api/cases?page=${page}&kind=${kind}`);
+    const data = await response.json();
+    state.cases = data.cases || [];
+    state.tally = data.tally;
+    renderMain();
+    return;
+  }
+  if (state.view === "gold" && node !== "queries") {
+    const response = await fetch("/api/gold");
+    state.gold = await response.json();
+    const rows = node === "mismatches" ? state.gold.mismatches : state.gold.results;
+    state.cases = rows;
+    state.tally = null;
+    renderMain();
+    return;
+  }
+  if (state.view === "gold" && node === "queries") {
+    const response = await fetch("/api/gold");
+    state.gold = await response.json();
+  }
+  renderMain();
+}
+
+function filteredCases() {
+  const q = state.query.trim().toLowerCase();
+  if (!q) return state.cases;
+  return state.cases.filter((item) => `${item.sourceId} ${item.title} ${item.kpi} ${item.status}`.toLowerCase().includes(q));
+}
+
+function renderMain() {
+  const node = state.node;
+  if (state.view === "process") {
+    main.innerHTML = node === "defects" ? defectView() : node === "etl" ? etlView() : stlcView();
+    return;
+  }
+  if (state.view === "map" || node === "landing" && state.view !== "gold") {
+    main.innerHTML = node === "landing" ? landingView() : mapView(node);
+    return;
+  }
+  if (state.view === "gold" && node === "queries") {
+    main.innerHTML = queryView();
+    bindQueries();
+    return;
+  }
+  if (state.view === "library" && node.endsWith(":scripts")) {
+    const page = pageOf(node.split(":")[0]);
+    main.innerHTML = `<p class="crumb">Library / ${esc(page.name)} / Scripts</p><h1>${esc(page.name)} scripts</h1><p class="lede">These are the steps for this page. Run all test cases executes them on the V11 dashboard and saves Pass or Fail.</p><pre>${esc(state.script)}</pre>`;
+    return;
+  }
+  if (state.running) {
+    main.innerHTML = runnerView(state.running);
+    bindRunner();
+    return;
+  }
+  const list = filteredCases();
+  const pageSize = 8;
+  const pages = Math.max(1, Math.ceil(list.length / pageSize));
+  if (state.pageNo > pages - 1) state.pageNo = 0;
+  const slice = list.slice(state.pageNo * pageSize, state.pageNo * pageSize + pageSize);
+  const heading = headingFor(node);
+  const showForm = state.view === "library" && (node.endsWith(":functional") || node.endsWith(":kpi"));
+  main.innerHTML = `
+    <p class="crumb">${esc(heading.crumb)}</p>
+    <h1>${esc(heading.title)}</h1>
+    <p class="lede">${esc(heading.lede)}</p>
+    <div class="runbar" id="job">${jobText()}</div>
+    ${state.tally ? `<div class="toolbar"><div class="pills">${pill("Pass")} ${state.tally.pass} ${pill("Fail")} ${state.tally.fail} ${pill("In progress")} ${state.tally.progress} ${pill("Not run")} ${state.tally.blank}</div></div>` : ""}
+    <div class="toolbar">
+      ${state.view === "library" && node.includes(":") && !node.endsWith(":scripts") ? `<button class="btn" type="button" id="runFolder">Run this folder</button>` : ""}
+      <input class="search" id="search" placeholder="Search cases" value="${esc(state.query)}" />
+      ${state.view === "library" ? `<label class="btn ghost">Import sample<input id="importFile" type="file" accept=".xlsx,.xlsm" class="hidden" /></label>` : ""}
+    </div>
+    <p class="alert ${state.error ? "" : "hidden"}" id="error">${esc(state.error)}</p>
+    <table>
+      <thead><tr><th>ID</th><th>Scenario</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        ${slice.map((item) => `<tr><td class="id">${esc(item.sourceId)}</td><td>${esc(item.title)}</td><td>${pill(item.status)}</td><td><button class="btn" type="button" data-run="${esc(item.id)}">Run</button></td></tr>`).join("") || `<tr><td colspan="4">No cases in this folder.</td></tr>`}
+      </tbody>
+    </table>
+    <div class="pager">
+      <button class="btn ghost" type="button" id="prevPage" ${state.pageNo === 0 ? "disabled" : ""}>Previous</button>
+      <span>Page ${state.pageNo + 1} of ${pages}</span>
+      <button class="btn ghost" type="button" id="nextPage" ${state.pageNo >= pages - 1 ? "disabled" : ""}>Next</button>
+    </div>
+    ${showForm ? newCaseForm(node) : ""}`;
+  bindList();
+}
+
+function headingFor(node) {
+  if (state.view === "gold") {
+    if (node === "mismatches") return { crumb: "Gold to Source / Mismatches", title: "Mismatches", lede: "KPI cases whose result is Fail. A Fail means the dashboard value did not match Source or Gold for the same filters." };
+    return { crumb: "Gold to Source / Execution results", title: "Gold and Source results", lede: "Every KPI case in the current packs. Pass means the dashboard matched the catalogue for that period and filter set." };
+  }
+  const [pageId, kind] = node.split(":");
+  const page = pageOf(pageId);
+  const names = { functional: "Functional UI", kpi: "KPI test cases", execution: "Execution" };
+  return {
+    crumb: `Library / ${page.name} / ${names[kind]}`,
+    title: `${page.name} · ${names[kind]}`,
+    lede: kind === "execution"
+      ? "Saved results from the last run. Each row is Pass or Fail, with the value the dashboard showed."
+      : kind === "kpi"
+        ? "Run this folder to open the dashboard, set the period, read the KPI, and save the result."
+        : "Run this folder to open the dashboard, follow the steps, and save Pass or Fail."
+  };
+}
+
+function runnerView(item) {
+  const list = filteredCases();
+  const index = Math.max(0, list.findIndex((row) => row.id === item.id));
+  const pageName = pageOf(item.page)?.name || item.page;
+  return `<div class="runner">
+    <p class="crumb">${esc(pageName)} · case ${index + 1} of ${list.length}</p>
+    <button class="btn ghost" type="button" id="backList">Back to list</button>
+    <h1>${esc(item.sourceId)}</h1>
+    <p class="run-title">${esc(item.title)}</p>
+    <p class="meta">${pill(item.status)} ${esc(item.severity || "")}</p>
+    <div class="run-actions">
+      <a class="btn" href="${mockupHref(item.page)}" target="issuance-dashboard">Open dashboard</a>
+      <button class="btn pass" type="button" id="markPass">Pass</button>
+      <button class="btn fail" type="button" id="markFail">Fail</button>
+    </div>
+    ${item.pre ? `<div class="run-box"><b>Before you start</b><p>${esc(item.pre)}</p></div>` : ""}
+    <div class="run-box"><b>Do this</b><p>${esc(item.steps || "Follow the scenario on the dashboard page.")}</p></div>
+    <div class="run-box"><b>Expected result</b><p>${esc(item.expected || "The screen matches the approved V11 mockup.")}</p></div>
+    <div class="run-box"><b>What you saw</b><textarea class="field" id="actual" style="width:100%;min-height:90px;font-size:16px">${esc(item.actual)}</textarea></div>
+    <p class="alert ${state.error ? "" : "hidden"}">${esc(state.error)}</p>
+  </div>`;
+}
+
+function detail(item) {
+  const shots = item.shots.map((file) => `<img alt="Result screenshot" src="${esc(window.shotUrl ? window.shotUrl(file) : ("evidence/" + encodeURIComponent(file)))}" />`).join("");
+  return `<aside class="panel">
+    <h3>${esc(item.sourceId)}</h3>
+    <p>${esc(item.title)}</p>
+    <p class="meta">${esc(item.kpi || item.kind)} · ${esc(item.severity || "Severity not set")} · ${esc(item.pack)}</p>
+    <div class="block"><b>Status</b>
+      <select class="field" id="statusPick">
+        ${["Not run", "In progress", "Pass", "Fail"].map((status) => `<option ${status === item.status ? "selected" : ""}>${status}</option>`).join("")}
+      </select>
+    </div>
+    ${item.pre ? `<div class="block"><b>Preconditions</b><p>${esc(item.pre)}</p></div>` : ""}
+    ${item.steps ? `<div class="block"><b>Steps</b><p>${esc(item.steps)}</p></div>` : ""}
+    ${item.expected ? `<div class="block"><b>Expected</b><p>${esc(item.expected)}</p></div>` : ""}
+    <div class="block"><b>Actual</b><textarea class="field" id="actual">${esc(item.actual)}</textarea></div>
+    ${item.comment ? `<div class="block"><b>Comment</b><p>${esc(item.comment)}</p></div>` : ""}
+    <div class="block"><b>Result screenshots</b>
+      <div class="shots">${shots || `<p class="meta">No screenshot is attached to this case yet.</p>`}</div>
+      <div class="toolbar">
+        <button class="btn" type="button" id="capture">Capture V11 page</button>
+        <label class="btn ghost">Attach<input id="shot" type="file" accept="image/*" class="hidden" /></label>
+      </div>
+    </div>
+  </aside>`;
+}
+
+function newCaseForm(node) {
+  const [page, kind] = node.split(":");
+  return `<details class="panel" style="margin-top:12px"><summary>New ${kind === "kpi" ? "KPI" : "functional"} case</summary>
+    <form class="form" id="newCase">
+      <input type="hidden" name="page" value="${esc(page)}" />
+      <input type="hidden" name="kind" value="${esc(kind)}" />
+      <label>ID <input class="field" name="sourceId" placeholder="TC-101" /></label>
+      <label>Scenario <input class="field" name="title" required /></label>
+      <label>Steps <textarea class="field" name="steps"></textarea></label>
+      <label>Expected result <textarea class="field" name="expected"></textarea></label>
+      <button class="btn" type="submit">Add to this folder</button>
+    </form>
+  </details>`;
+}
+
+function bindList() {
+  const search = document.querySelector("#search");
+  if (search) {
+    search.addEventListener("input", () => {
+      state.query = search.value;
+      state.pageNo = 0;
+      const selected = state.selected;
+      renderMain();
+      const box = document.querySelector("#search");
+      if (box) { box.focus(); box.selectionStart = box.selectionEnd = box.value.length; }
+      state.selected = selected;
+    });
+  }
+  document.querySelectorAll("[data-run]").forEach((button) => {
+    button.addEventListener("click", () => startJob({ id: button.dataset.run }));
+  });
+  const folder = document.querySelector("#runFolder");
+  if (folder) {
+    const [page, kind] = state.node.split(":");
+    folder.addEventListener("click", () => startJob({ page, kind }));
+  }
+  const prev = document.querySelector("#prevPage");
+  const next = document.querySelector("#nextPage");
+  if (prev) prev.addEventListener("click", () => { state.pageNo -= 1; renderMain(); });
+  if (next) next.addEventListener("click", () => { state.pageNo += 1; renderMain(); });
+  const importer = document.querySelector("#importFile");
+  if (importer) {
+    importer.addEventListener("change", async () => {
+      const file = importer.files[0];
+      if (!file) return;
+      const body = new FormData();
+      body.append("file", file);
+      const pagePick = document.querySelector("#importPage");
+      if (pagePick) body.append("page", pagePick.value);
+      const response = await fetch("/api/import", { method: "POST", body });
+      const data = await response.json();
+      if (!response.ok) { state.error = data.error || "Import failed."; renderMain(); return; }
+      state.catalog = data.catalog;
+      render();
+      await openNode();
+    });
+  }
+  const form = document.querySelector("#newCase");
+  if (form) {
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const payload = Object.fromEntries(new FormData(form).entries());
+      const response = await fetch("/api/cases", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+      const data = await response.json();
+      if (!response.ok) { state.error = data.error || "The case was not added."; renderMain(); return; }
+      await loadCatalog();
+    });
+  }
+  bindDetail();
+}
+
+function startRun(id) {
+  const item = state.cases.find((row) => row.id === id);
+  if (!item) return;
+  state.running = item;
+  state.error = "";
+  window.open(mockupHref(item.page), "issuance-dashboard");
+  renderMain();
+}
+
+function bindRunner() {
+  document.querySelector("#backList").addEventListener("click", () => {
+    state.running = null;
+    renderMain();
+  });
+  document.querySelector("#markPass").addEventListener("click", () => saveRun("Pass"));
+  document.querySelector("#markFail").addEventListener("click", () => saveRun("Fail"));
+}
+
+async function saveRun(status) {
+  const item = state.running;
+  if (!item) return;
+  const actual = document.querySelector("#actual")?.value || "";
+  const response = await fetch("/api/status", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ id: item.id, status, actual })
+  });
+  const data = await response.json();
+  if (!response.ok) {
+    state.error = data.error || "The result was not saved.";
+    renderMain();
+    return;
+  }
+  Object.assign(item, data);
+  const list = filteredCases();
+  const index = list.findIndex((row) => row.id === item.id);
+  state.tally = recount(state.cases);
+  const upcoming = list[index + 1];
+  state.running = upcoming || null;
+  if (upcoming) window.open(mockupHref(upcoming.page), "issuance-dashboard");
+  renderMain();
+}
+
+function recount(cases) {
+  const tally = { total: cases.length, pass: 0, fail: 0, progress: 0, blank: 0 };
+  for (const item of cases) {
+    if (item.status === "Pass") tally.pass += 1;
+    else if (item.status === "Fail") tally.fail += 1;
+    else if (item.status === "In progress") tally.progress += 1;
+    else tally.blank += 1;
+  }
+  return tally;
+}
+
+function bindDetail() {
+  const status = document.querySelector("#statusPick");
+  const actual = document.querySelector("#actual");
+  async function save() {
+    if (!state.selected) return;
+    const response = await fetch("/api/status", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id: state.selected.id, status: status.value, actual: actual.value })
+    });
+    const data = await response.json();
+    if (response.ok) {
+      Object.assign(state.selected, data);
+      const row = state.cases.find((item) => item.id === data.id);
+      if (row) Object.assign(row, data);
+    }
+  }
+  if (status) status.addEventListener("change", save);
+  if (actual) actual.addEventListener("change", save);
+  const capture = document.querySelector("#capture");
+  if (capture) {
+    capture.addEventListener("click", async () => {
+      capture.disabled = true;
+      capture.textContent = "Capturing…";
+      const response = await fetch("/api/capture", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: state.selected.id })
+      });
+      const data = await response.json();
+      if (!response.ok) state.error = data.error || "The screenshot was not captured.";
+      else if (!state.selected.shots.includes(data.file)) state.selected.shots.push(data.file);
+      renderMain();
+    });
+  }
+  const shot = document.querySelector("#shot");
+  if (shot) {
+    shot.addEventListener("change", async () => {
+      const file = shot.files[0];
+      if (!file) return;
+      const body = new FormData();
+      body.append("id", state.selected.id);
+      body.append("file", file);
+      const response = await fetch("/api/evidence", { method: "POST", body });
+      const data = await response.json();
+      if (!response.ok) state.error = data.error || "The screenshot was not attached.";
+      else if (!state.selected.shots.includes(data.file)) state.selected.shots.push(data.file);
+      renderMain();
+    });
+  }
+}
+
+function stlcView() {
+  const steps = state.catalog.stlc.map((step, index) => {
+    const tone = step.status === "Complete" ? "done" : step.status === "In progress" ? "wait" : "idle";
+    return `<div class="step ${tone}"><span class="n">${index + 1}</span><div><strong>${esc(step.name)}</strong><div class="meta">${esc(step.status)} · ${esc(step.detail)}</div></div></div>`;
+  }).join("");
+  return `<p class="crumb">Process / STLC</p><h1>Software testing life cycle</h1><p class="lede">The cycle from QA Test Plan V3. Status reflects the Issuance packs loaded in this workbench.</p><div class="panel"><div class="steps">${steps}</div></div>`;
+}
+
+function defectView() {
+  const steps = state.catalog.defects.map((step, index) =>
+    `<div class="step wait"><span class="n">${index + 1}</span><div><strong>${esc(step.name)}</strong><div class="meta">${esc(step.detail)}</div></div></div>`
+  ).join("");
+  const rows = state.catalog.severities.map(([name, detail]) => `<tr><td>${esc(name)}</td><td>${esc(detail)}</td></tr>`).join("");
+  return `<p class="crumb">Process / Defect lifecycle</p><h1>Defect lifecycle</h1><p class="lede">Identify, assign, open, retest, verify, and close. Retest can end as Rejected or Deferred. The SIT tracker uses New, In progress, Ready for retest, Deferred, and Closed.</p><div class="panel"><div class="steps">${steps}</div></div><h2 style="margin-top:18px;font-size:16px">Severity</h2><table><thead><tr><th>Level</th><th>Meaning</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+
+function etlView() {
+  const cards = state.catalog.etl.map((stage, index) =>
+    `<article class="card"><div class="idx">${index + 1}</div><h3>${esc(stage.name)}</h3><p>${esc(stage.detail)}</p></article>`
+  ).join("");
+  return `<p class="crumb">Process / ETL</p><h1>End-to-end data cycle</h1><p class="lede">Validation follows the path in the test plan, from the Excel baseline to the Power BI page.</p><div class="flow">${cards}</div>`;
+}
+
+function landingView() {
+  return `<p class="crumb">Issuance Dashboard V11 / Landing</p><h1>Landing and navigation</h1>
+    <p class="lede">Approved mockup ${esc(state.catalog.mockup)}. Last refresh ${esc(state.catalog.refreshed)}. ${esc(state.catalog.filters)}.</p>
+    <div class="cards">
+      <article class="card"><h3>Header</h3><p>Agency Distribution. Entity toggle PAMB and PBTB. Logged-in user. Last refresh.</p></article>
+      <article class="card"><h3>Periods</h3><p>TODAY, MTD, QTD, and YTD. Year, quarter, month, and day sit beside the period.</p></article>
+      <article class="card"><h3>Slicers</h3><p>Region, Branch, Race, and both segments are multi-select. Product is single-select.</p></article>
+      <article class="card"><h3>Pages</h3><p>Summary, Regional, Recruitment, Leader Listing, Agent Listing, and Reset.</p></article>
+    </div>`;
+}
+
+function mapView(id) {
+  const page = pageOf(id) || state.catalog.pages[0];
+  const sample = page.sample.length
+    ? `<table><thead><tr><th>KPI</th><th>YTD sample</th><th>Growth</th></tr></thead><tbody>${page.sample.map((row) => `<tr><td>${esc(row[0])}</td><td>${esc(row[1])}</td><td>${esc(row[2])}</td></tr>`).join("")}</tbody></table>`
+    : "";
+  return `<p class="crumb">Dashboard map / ${esc(page.name)}</p><h1>${esc(page.landing)}</h1>
+    <p class="lede">Internal sections, drill-through, and the KPI set used by the functional and KPI folders.</p>
+    <div class="cards">
+      <article class="card"><h3>Visuals</h3><ul>${page.sections.map((item) => `<li>${esc(item)}</li>`).join("")}</ul></article>
+      <article class="card"><h3>Drill-through</h3>${page.drills.length ? `<ul>${page.drills.map((item) => `<li>${esc(item.name)}</li>`).join("")}</ul>` : "<p>This page keeps its detail on the landing visual.</p>"}</article>
+      <article class="card"><h3>KPIs</h3><ul>${page.kpis.map((item) => `<li>${esc(item)}</li>`).join("")}</ul></article>
+    </div>
+    ${sample}`;
+}
+
+function queryView() {
+  const cards = state.gold.queries.map((item) => `<article class="card" data-page="${esc(item.page)}">
+      <h3>${esc(item.name)}</h3>
+      <p>${esc(item.rule)}</p>
+      <p class="meta">${esc(item.filters)}</p>
+      <textarea class="field" data-note>${esc(item.note)}</textarea>
+      <div class="toolbar"><button class="btn" type="button" data-save>Save query note</button></div>
+    </article>`).join("");
+  return `<p class="crumb">Gold to Source / Queries</p><h1>Reconciliation queries</h1><p class="lede">Each page is checked against Source and Gold with the same entity, period, and slicers. Paste the working query in the note.</p><div class="cards">${cards}</div>`;
+}
+
+function bindQueries() {
+  document.querySelectorAll("[data-save]").forEach((button) => {
+    button.addEventListener("click", async () => {
+      const card = button.closest("[data-page]");
+      const note = card.querySelector("[data-note]").value;
+      await fetch("/api/query", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ page: card.dataset.page, note })
+      });
+      button.textContent = "Saved";
+    });
+  });
+}
+
+function jobText() {
+  const job = state.job;
+  if (job && job.running) return `Running ${job.done} of ${job.total}. ${job.current}`;
+  if (job && job.error) return job.error;
+  if (job && job.finished) return `Saved at ${job.finished}. ${job.pass} passed and ${job.fail} failed. The result is stored on each case.`;
+  return "Run all test cases opens the V11 dashboard, executes every case, and saves Pass or Fail.";
+}
+
+function startJob(body) {
+  state.error = "";
+  fetch("/api/run", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body)
+  }).then(async (response) => {
+    const data = await response.json();
+    if (!response.ok) {
+      state.error = data.error || "The run did not start.";
+      renderMain();
+      return;
+    }
+    state.job = { running: true, done: 0, total: data.total, current: "Opening the V11 dashboard…", pass: 0, fail: 0, finished: "", error: "" };
+    renderMain();
+    watchRun();
+  });
+}
+
+let watching = false;
+async function watchRun() {
+  if (watching) return;
+  watching = true;
+  try {
+    while (true) {
+      const response = await fetch("/api/run");
+      state.job = await response.json();
+      const bar = document.querySelector("#job");
+      const button = document.querySelector("#runAll");
+      if (bar) bar.textContent = jobText();
+      if (button) button.disabled = !!(state.job && state.job.running);
+      if (!state.job || !state.job.running) break;
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+    }
+    if (state.job && state.job.finished) await loadCatalog();
+  } finally {
+    watching = false;
+  }
+}
+
+function render() {
+  renderRail();
+  renderTree();
+}
+
+document.querySelector("#runAll").addEventListener("click", () => startJob({ scope: "all" }));
+
+loadCatalog().catch(() => {
+  main.innerHTML = `<p class="alert">The workbench library did not load.</p>`;
+});
+</script>
+</body>
+</html>

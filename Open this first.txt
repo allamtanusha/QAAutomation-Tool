@@ -1,0 +1,9 @@
+How to use this on your own computer
+
+1. Unzip the whole folder. Do not run the files from inside the zip.
+2. Double-click Install once.bat and wait until it says Installed.
+3. Double-click Start Test Tool.bat for test execution.
+4. Double-click Start Defect Tool.bat for the defect summary.
+
+Leave the black window open while you use the tool.
+A web address from Tanusha's laptop will not open on your laptop.

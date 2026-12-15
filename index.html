@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>PAMB QA Tools</title>
+<style>
+  :root {
+    --ink: #172033;
+    --muted: #5c6b82;
+    --line: #d5e0ee;
+    --blue: #1d4f91;
+    --soft: #e7f0fb;
+    --bg: #f4f7fb;
+    --amber: #9a6700;
+    --amber-bg: #fff6e5;
+    --ready: #157347;
+    --ready-bg: #e7f6ee;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: "Segoe UI", Calibri, Arial, sans-serif;
+    color: var(--ink);
+    background:
+      radial-gradient(900px 420px at 10% -10%, #e7f0fb 0%, transparent 60%),
+      var(--bg);
+  }
+  main { max-width: 980px; margin: 0 auto; padding: 48px 20px 72px; }
+  header { display: flex; align-items: center; gap: 14px; }
+  .mark {
+    width: 44px; height: 44px; border-radius: 12px; background: var(--blue);
+    color: #fff; display: grid; place-items: center; font-size: 13px; font-weight: 750;
+  }
+  h1 { margin: 0; font-size: 34px; letter-spacing: -0.03em; }
+  header p { margin: 4px 0 0; color: var(--muted); }
+  .lede { max-width: 640px; color: var(--muted); line-height: 1.5; font-size: 17px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 28px; }
+  article {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 22px 22px 20px;
+    display: flex;
+    flex-direction: column;
+    min-height: 280px;
+    box-shadow: 0 10px 30px rgba(23, 32, 51, 0.04);
+  }
+  .badge {
+    align-self: flex-start;
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .badge.work { background: var(--amber-bg); color: var(--amber); }
+  .badge.ready { background: var(--ready-bg); color: var(--ready); }
+  h2 { margin: 14px 0 0; font-size: 26px; letter-spacing: -0.03em; }
+  article p { margin: 10px 0 0; color: var(--muted); line-height: 1.5; flex: 1; }
+  .actions { margin-top: 22px; }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 210px;
+    border-radius: 10px;
+    padding: 12px 18px;
+    font-size: 16px;
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .btn.work {
+    background: #fff;
+    color: var(--blue);
+    border: 1px solid var(--blue);
+  }
+  .btn.work:hover { background: var(--soft); }
+  .btn.ready {
+    background: #3d4ed7;
+    color: #fff;
+    border: 1px solid #3d4ed7;
+  }
+  .btn.ready:hover { background: #3140c2; }
+  @media (max-width: 760px) {
+    .grid { grid-template-columns: 1fr; }
+    h1 { font-size: 28px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <span class="mark">QA</span>
+    <div>
+      <h1>PAMB QA Tools</h1>
+      <p>Issuance Dashboard</p>
+    </div>
+  </header>
+  <p class="lede">One place to open the test workbench or the defect summary. Each button starts that tool on its own.</p>
+  <div class="grid">
+    <article>
+      <span class="badge work">Working stage</span>
+      <h2>QA Workbench</h2>
+      <p>The Issuance test library is in use. Open it to run functional and KPI cases against the V11 dashboard and save Pass or Fail in this browser.</p>
+      <div class="actions">
+        <a class="btn work" href="QA%20Workbench/index.html">Launch QA Workbench</a>
+      </div>
+    </article>
+    <article>
+      <span class="badge ready">Ready</span>
+      <h2>Defect Studio</h2>
+      <p>Drop a bug tracker and download the one-page SIT defect summary as HTML or PNG.</p>
+      <div class="actions">
+        <a class="btn ready" href="Defect%20Studio/index.html">Launch Defect Studio</a>
+      </div>
+    </article>
+  </div>
+</main>
+</body>
+</html>
