@@ -7,3 +7,6 @@ How to use this on your own computer
 
 Leave the black window open while you use the tool.
 A web address from Tanusha's laptop will not open on your laptop.
+
+The shared browser app is the React version.
+From this folder, run npm install once, then npm run dev, and open the address it prints.

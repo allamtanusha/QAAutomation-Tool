@@ -1,0 +1,101 @@
+:root {
+  --ink: #172033;
+  --muted: #5c6b82;
+  --line: #d5e0ee;
+  --blue: #1d4f91;
+  --navy: #12315c;
+  --teal: #0f6e78;
+  --amber: #8a5a00;
+  --amber-bg: #fff4d6;
+  --green: #0f6b45;
+  --green-bg: #e5f6ee;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: "Segoe UI", Calibri, Arial, sans-serif;
+  color: var(--ink);
+  background: #f3f6fb;
+}
+a:focus-visible, button:focus-visible { outline: 3px solid #8eb4e8; outline-offset: 3px; }
+.hero {
+  background:
+    radial-gradient(circle at 90% 0, rgba(15, 110, 120, 0.45), transparent 32%),
+    linear-gradient(135deg, #102848 0%, #1d4f91 58%, #0f6e78 100%);
+  color: #fff;
+}
+.hero-inner { max-width: 980px; margin: 0 auto; padding: 28px 20px 36px; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 750; }
+.mark {
+  width: 40px; height: 40px; border-radius: 12px; background: #fff; color: var(--navy);
+  display: grid; place-items: center; font-size: 13px; font-weight: 800;
+}
+.eyebrow {
+  margin: 22px 0 0;
+  color: #f3d48a;
+  font-size: 13px;
+  font-weight: 750;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+h1 {
+  margin: 8px 0 0;
+  max-width: 16ch;
+  font-size: 46px;
+  line-height: 1.02;
+  letter-spacing: -0.045em;
+}
+.lede { margin: 14px 0 0; max-width: 58ch; color: #d7e6f6; font-size: 18px; line-height: 1.5; }
+.wrap { max-width: 980px; margin: 0 auto; padding: 22px 20px 48px; }
+.steps h2, .doors { margin: 0; }
+.steps h2 { font-size: 15px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.steps ol { list-style: none; margin: 12px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.steps li {
+  display: flex; gap: 12px; align-items: flex-start;
+  background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 16px;
+  box-shadow: 0 8px 22px rgba(18, 49, 92, 0.04);
+}
+.steps strong { display: block; font-size: 16px; }
+.steps p { margin: 4px 0 0; color: var(--muted); font-size: 14px; line-height: 1.45; }
+.n {
+  flex: 0 0 auto; width: 32px; height: 32px; border-radius: 50%;
+  display: grid; place-items: center; color: #fff; font-weight: 800; background: var(--blue);
+}
+.steps li:nth-child(2) .n { background: var(--teal); }
+.steps li:nth-child(3) .n { background: var(--green); }
+.doors { display: grid; gap: 14px; margin-top: 18px; }
+.door {
+  display: grid; grid-template-columns: 1fr auto; gap: 18px; align-items: center;
+  background: #fff; border: 1px solid var(--line); border-radius: 18px;
+  padding: 22px; text-decoration: none; color: inherit;
+  box-shadow: 0 10px 28px rgba(23, 32, 51, 0.05);
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+.door:hover { border-color: #8eb4e8; transform: translateY(-2px); }
+.door:active { transform: translateY(0); }
+.door.main { background: var(--navy); color: #fff; border-color: var(--navy); }
+.door.main p, .door.main li { color: #d5e4f5; }
+.kicker {
+  display: inline-block; margin-bottom: 8px; border-radius: 999px; padding: 4px 10px;
+  font-size: 12px; font-weight: 750; letter-spacing: 0.04em; text-transform: uppercase;
+  background: var(--amber-bg); color: var(--amber);
+}
+.kicker.ready { background: var(--green-bg); color: var(--green); }
+.door h2 { margin: 0; font-size: 26px; letter-spacing: -0.03em; }
+.door p { margin: 6px 0 0; color: var(--muted); font-size: 16px; line-height: 1.45; }
+.door ul { margin: 10px 0 0; padding-left: 18px; color: #3e516c; }
+.door li { margin: 4px 0; font-size: 14px; }
+.go {
+  display: inline-flex; align-items: center; justify-content: center; min-width: 168px; min-height: 48px;
+  border-radius: 12px; padding: 14px 16px; font-weight: 750; background: var(--teal); color: #fff;
+}
+.door.main .go { background: #fff; color: var(--navy); }
+.note { margin: 16px 0 0; color: var(--muted); font-size: 14px; }
+@media (max-width: 800px) {
+  .hero-inner, .wrap { padding-left: 16px; padding-right: 16px; }
+  h1 { font-size: 34px; max-width: 14ch; }
+  .lede { font-size: 16px; }
+  .steps ol, .door { grid-template-columns: 1fr; }
+  .go { width: 100%; }
+}
