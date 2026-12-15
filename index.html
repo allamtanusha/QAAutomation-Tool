@@ -8,14 +8,15 @@
   :root {
     --ink: #172033;
     --muted: #5c6b82;
-    --line: #d5e0ee;
+    --line: #d7e1ee;
     --blue: #1d4f91;
-    --soft: #e7f0fb;
-    --bg: #f4f7fb;
-    --amber: #9a6700;
-    --amber-bg: #fff6e5;
-    --ready: #157347;
-    --ready-bg: #e7f6ee;
+    --soft: #e8f1fb;
+    --bg: #f3f6fb;
+    --card: #ffffff;
+    --amber: #8a5a00;
+    --amber-bg: #fff4dc;
+    --ready: #0f7a45;
+    --ready-bg: #e5f6ec;
   }
   * { box-sizing: border-box; }
   body {
@@ -24,98 +25,144 @@
     font-family: "Segoe UI", Calibri, Arial, sans-serif;
     color: var(--ink);
     background:
-      radial-gradient(900px 420px at 10% -10%, #e7f0fb 0%, transparent 60%),
+      linear-gradient(180deg, #e7f0fb 0%, rgba(243, 246, 251, 0) 280px),
       var(--bg);
   }
-  main { max-width: 980px; margin: 0 auto; padding: 48px 20px 72px; }
-  header { display: flex; align-items: center; gap: 14px; }
-  .mark {
-    width: 44px; height: 44px; border-radius: 12px; background: var(--blue);
-    color: #fff; display: grid; place-items: center; font-size: 13px; font-weight: 750;
+  a:focus-visible, button:focus-visible { outline: 3px solid #8eb4e8; outline-offset: 2px; }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 36px 20px 64px; }
+  .hero {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
   }
-  h1 { margin: 0; font-size: 34px; letter-spacing: -0.03em; }
-  header p { margin: 4px 0 0; color: var(--muted); }
-  .lede { max-width: 640px; color: var(--muted); line-height: 1.5; font-size: 17px; }
+  .brand { display: flex; align-items: center; gap: 14px; }
+  .mark {
+    width: 52px; height: 52px; border-radius: 16px;
+    background: var(--blue); color: #fff;
+    display: grid; place-items: center; font-weight: 750; letter-spacing: 0.04em;
+    box-shadow: 0 10px 24px rgba(29, 79, 145, 0.28);
+  }
+  h1 { margin: 0; font-size: 40px; letter-spacing: -0.04em; line-height: 1; }
+  .eyebrow { margin: 0 0 6px; color: var(--blue); font-size: 13px; font-weight: 750; letter-spacing: 0.08em; text-transform: uppercase; }
+  .lede { margin: 12px 0 0; max-width: 560px; color: var(--muted); font-size: 18px; line-height: 1.45; }
+  .steps {
+    display: flex; gap: 10px; margin: 0; padding: 0; list-style: none;
+  }
+  .steps li {
+    background: rgba(255, 255, 255, 0.72);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 8px 14px;
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 650;
+    white-space: nowrap;
+  }
+  .steps b { color: var(--blue); margin-right: 6px; }
   .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 28px; }
   article {
-    background: #fff;
+    background: var(--card);
     border: 1px solid var(--line);
-    border-radius: 16px;
-    padding: 22px 22px 20px;
+    border-radius: 20px;
+    padding: 22px;
     display: flex;
     flex-direction: column;
-    min-height: 280px;
-    box-shadow: 0 10px 30px rgba(23, 32, 51, 0.04);
+    min-height: 340px;
+    box-shadow: 0 16px 40px rgba(23, 32, 51, 0.06);
   }
-  .badge {
-    align-self: flex-start;
-    border-radius: 999px;
-    padding: 4px 10px;
-    font-size: 13px;
-    font-weight: 700;
+  article.work { border-top: 6px solid #d39216; }
+  article.ready { border-top: 6px solid #1d4f91; }
+  .head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .icon {
+    width: 46px; height: 46px; border-radius: 14px;
+    display: grid; place-items: center;
   }
+  .icon.work { background: var(--amber-bg); color: var(--amber); }
+  .icon.ready { background: var(--soft); color: var(--blue); }
+  .icon svg { width: 24px; height: 24px; }
+  .badge { border-radius: 999px; padding: 5px 10px; font-size: 12px; font-weight: 750; letter-spacing: 0.03em; text-transform: uppercase; }
   .badge.work { background: var(--amber-bg); color: var(--amber); }
   .badge.ready { background: var(--ready-bg); color: var(--ready); }
-  h2 { margin: 14px 0 0; font-size: 26px; letter-spacing: -0.03em; }
-  article p { margin: 10px 0 0; color: var(--muted); line-height: 1.5; flex: 1; }
-  .actions { margin-top: 22px; }
+  h2 { margin: 18px 0 0; font-size: 28px; letter-spacing: -0.03em; }
+  article p { margin: 8px 0 0; color: var(--muted); line-height: 1.5; font-size: 16px; }
+  ul.points { margin: 16px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; flex: 1; }
+  ul.points li { display: flex; gap: 8px; align-items: flex-start; color: #314158; font-size: 15px; line-height: 1.4; }
+  ul.points li::before { content: ""; width: 8px; height: 8px; margin-top: 6px; border-radius: 50%; background: currentColor; flex: 0 0 auto; opacity: 0.55; }
   .btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 210px;
-    border-radius: 10px;
-    padding: 12px 18px;
+    margin-top: 22px;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    width: 100%;
+    border-radius: 12px;
+    padding: 14px 18px;
     font-size: 16px;
-    font-weight: 700;
+    font-weight: 750;
     text-decoration: none;
   }
-  .btn.work {
-    background: #fff;
-    color: var(--blue);
-    border: 1px solid var(--blue);
-  }
+  .btn.work { background: #fff; color: var(--blue); border: 1.5px solid var(--blue); }
   .btn.work:hover { background: var(--soft); }
-  .btn.ready {
-    background: #3d4ed7;
-    color: #fff;
-    border: 1px solid #3d4ed7;
-  }
-  .btn.ready:hover { background: #3140c2; }
-  @media (max-width: 760px) {
-    .grid { grid-template-columns: 1fr; }
-    h1 { font-size: 28px; }
+  .btn.ready { background: var(--blue); color: #fff; border: 1.5px solid var(--blue); }
+  .btn.ready:hover { background: #163e73; }
+  .note { margin: 18px 2px 0; color: var(--muted); font-size: 14px; }
+  @media (max-width: 800px) {
+    .hero, .grid { display: grid; grid-template-columns: 1fr; }
+    .steps { flex-direction: column; align-items: flex-start; }
+    h1 { font-size: 32px; }
   }
 </style>
 </head>
 <body>
-<main>
-  <header>
-    <span class="mark">QA</span>
+<div class="wrap">
+  <header class="hero">
     <div>
-      <h1>PAMB QA Tools</h1>
-      <p>Issuance Dashboard</p>
+      <p class="eyebrow">Issuance Dashboard</p>
+      <div class="brand">
+        <span class="mark">QA</span>
+        <h1>PAMB QA Tools</h1>
+      </div>
+      <p class="lede">Choose a tool below. Each one opens on its own page, and your results stay in this browser.</p>
     </div>
+    <ol class="steps">
+      <li><b>1</b> Pick a tool</li>
+      <li><b>2</b> Open the workbook</li>
+      <li><b>3</b> Save the result</li>
+    </ol>
   </header>
-  <p class="lede">One place to open the test workbench or the defect summary. Each button starts that tool on its own.</p>
   <div class="grid">
-    <article>
-      <span class="badge work">Working stage</span>
+    <article class="work">
+      <div class="head">
+        <span class="icon work" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 6h11M8 12h11M8 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></svg>
+        </span>
+        <span class="badge work">Working stage</span>
+      </div>
       <h2>QA Workbench</h2>
-      <p>The Issuance test library is in use. Open it to run functional and KPI cases against the V11 dashboard and save Pass or Fail in this browser.</p>
-      <div class="actions">
-        <a class="btn work" href="QA%20Workbench/index.html">Launch QA Workbench</a>
-      </div>
+      <p>Run the Issuance test library against the V11 dashboard.</p>
+      <ul class="points">
+        <li>Browse functional and KPI cases by page</li>
+        <li>Run one case, a folder, or the full pack</li>
+        <li>Pass and Fail stay saved in this browser</li>
+      </ul>
+      <a class="btn work" href="QA%20Workbench/index.html">Launch QA Workbench</a>
     </article>
-    <article>
-      <span class="badge ready">Ready</span>
-      <h2>Defect Studio</h2>
-      <p>Drop a bug tracker and download the one-page SIT defect summary as HTML or PNG.</p>
-      <div class="actions">
-        <a class="btn ready" href="Defect%20Studio/index.html">Launch Defect Studio</a>
+    <article class="ready">
+      <div class="head">
+        <span class="icon ready" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg>
+        </span>
+        <span class="badge ready">Ready</span>
       </div>
+      <h2>Defect Studio</h2>
+      <p>Turn today’s bug tracker into a one-page SIT summary.</p>
+      <ul class="points">
+        <li>Drop the Excel tracker</li>
+        <li>Check the project, sheet, and columns</li>
+        <li>Download the summary as HTML or PNG</li>
+      </ul>
+      <a class="btn ready" href="Defect%20Studio/index.html">Launch Defect Studio</a>
     </article>
   </div>
-</main>
+  <p class="note">QA Workbench is the tool currently in use for test execution. Defect Studio is ready for the defect summary.</p>
+</div>
 </body>
 </html>
